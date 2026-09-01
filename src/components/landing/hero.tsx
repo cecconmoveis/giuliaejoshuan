@@ -15,9 +15,8 @@ export function LandingHero() {
           Crie o site do seu casamento em poucos minutos
         </h1>
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Centralize convite, confirmação de presença, lista de presentes, fotos
-          e todas as informações do grande dia em um único endereço elegante
-          para os seus convidados.
+          Centralize convite, lista de presentes, fotos e todas as informações
+          do grande dia em um único endereço elegante para quem vocês amam.
         </p>
         <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
           <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "min-w-44 px-6")}>

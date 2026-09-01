@@ -3,7 +3,6 @@ import { LandingHero } from "@/components/landing/hero"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { Features } from "@/components/landing/features"
 import { ThemesPreview } from "@/components/landing/themes"
-import { RsvpHighlight } from "@/components/landing/rsvp"
 import { GiftsHighlight } from "@/components/landing/gifts"
 import { GalleryHighlight } from "@/components/landing/gallery"
 import { PersonalizationHighlight } from "@/components/landing/personalization"
@@ -20,7 +19,6 @@ export default function HomePage() {
       <HowItWorks />
       <Features />
       <ThemesPreview />
-      <RsvpHighlight />
       <GiftsHighlight />
       <GalleryHighlight />
       <PersonalizationHighlight />

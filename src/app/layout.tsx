@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: `%s · ${APP_NAME}`,
   },
   description:
-    "Crie o site do seu casamento em poucos minutos. Convite, RSVP, presentes e galeria em um único lugar.",
+    "Crie o site do seu casamento em poucos minutos. Convite, presentes e galeria em um único lugar.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
 }
 

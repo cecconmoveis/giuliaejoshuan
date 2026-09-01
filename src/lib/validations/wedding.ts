@@ -1,4 +1,18 @@
 import { z } from "zod"
+import {
+  extractGoogleMapsInput,
+  isAllowedGoogleMapsHost,
+} from "@/lib/maps/google-embed"
+
+const mapsUrlSchema = z
+  .string()
+  .trim()
+  .transform((value) => extractGoogleMapsInput(value))
+  .refine(
+    (value) => value === "" || isAllowedGoogleMapsHost(value),
+    "Cole um link do Google Maps (Compartilhar ou Incorporar mapa)"
+  )
+  .optional()
 
 export const createWeddingSchema = z.object({
   partner_one_name: z.string().min(2, "Informe o nome do primeiro noivo(a)"),
@@ -13,6 +27,7 @@ export const createWeddingSchema = z.object({
   wedding_date: z.string().optional(),
   ceremony_location: z.string().optional(),
   party_location: z.string().optional(),
+  maps_url: mapsUrlSchema,
   description: z.string().optional(),
 })
 
@@ -20,6 +35,18 @@ export const updateWeddingSchema = createWeddingSchema.partial().extend({
   ceremony_time: z.string().optional(),
   cover_image: z.string().optional(),
   status: z.enum(["draft", "published"]).optional(),
+})
+
+export const storySectionSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Informe um título")
+    .max(80, "O título deve ter no máximo 80 caracteres"),
+  content: z
+    .string()
+    .trim()
+    .max(4000, "A história deve ter no máximo 4000 caracteres"),
 })
 
 export const weddingSettingsSchema = z.object({
@@ -30,13 +57,12 @@ export const weddingSettingsSchema = z.object({
   show_countdown: z.boolean().optional(),
   show_gallery: z.boolean().optional(),
   show_story: z.boolean().optional(),
-  show_rsvp: z.boolean().optional(),
   show_gifts: z.boolean().optional(),
-  show_messages: z.boolean().optional(),
   show_map: z.boolean().optional(),
   show_music: z.boolean().optional(),
 })
 
 export type CreateWeddingInput = z.infer<typeof createWeddingSchema>
 export type UpdateWeddingInput = z.infer<typeof updateWeddingSchema>
+export type StorySectionInput = z.infer<typeof storySectionSchema>
 export type WeddingSettingsInput = z.infer<typeof weddingSettingsSchema>

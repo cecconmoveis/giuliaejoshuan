@@ -12,7 +12,7 @@ const faqs = [
     answer: "Não. O casal cria e publica o site pelo dashboard, sem código.",
   },
   {
-    question: "Os convidados precisam criar conta?",
+    question: "Quem visita o site precisa criar conta?",
     answer: "Não. O site público é aberto. Conta é apenas para o casal administrar.",
   },
   {
@@ -21,7 +21,8 @@ const faqs = [
   },
   {
     question: "Há lista de presentes com pagamento?",
-    answer: "A estrutura já existe. Checkout, PIX e taxas serão adicionados depois.",
+    answer:
+      "Sim. Cada presente pode ter um link de pagamento. O convidado abre esse link e conclui o presente fora do site.",
   },
 ]
 

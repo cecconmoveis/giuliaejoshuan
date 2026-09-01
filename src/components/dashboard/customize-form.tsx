@@ -12,9 +12,7 @@ const toggles = [
   { name: "show_story", label: "História do casal" },
   { name: "show_map", label: "Mapa e localização" },
   { name: "show_gallery", label: "Galeria" },
-  { name: "show_rsvp", label: "RSVP" },
   { name: "show_gifts", label: "Lista de presentes" },
-  { name: "show_messages", label: "Mural de recados" },
   { name: "show_music", label: "Música" },
 ] as const
 

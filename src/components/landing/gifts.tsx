@@ -18,8 +18,8 @@ export function GiftsHighlight() {
           <p className="text-xs tracking-[0.24em] text-muted-foreground uppercase">Lista de presentes</p>
           <h2 className="font-heading mt-3 text-3xl sm:text-4xl">Presentes com a mesma elegância do site</h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-            A base já está preparada para cotas, itens e, no futuro, pagamentos.
-            Nesta etapa, a arquitetura existe para crescer com segurança.
+            Monte a lista com foto, preço e um link de pagamento. O convidado
+            escolhe o presente no site e conclui fora, no checkout que vocês escolherem.
           </p>
         </div>
       </Container>

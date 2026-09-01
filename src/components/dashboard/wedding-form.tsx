@@ -64,7 +64,7 @@ export function WeddingForm({ wedding }: WeddingFormProps) {
           <Input
             id="partner_one_name"
             name="partner_one_name"
-            defaultValue={wedding?.partner_one_name}
+            defaultValue={wedding?.partner_one_name ?? ""}
             required
             className="h-10"
           />
@@ -74,7 +74,7 @@ export function WeddingForm({ wedding }: WeddingFormProps) {
           <Input
             id="partner_two_name"
             name="partner_two_name"
-            defaultValue={wedding?.partner_two_name}
+            defaultValue={wedding?.partner_two_name ?? ""}
             required
             className="h-10"
           />
@@ -133,6 +133,22 @@ export function WeddingForm({ wedding }: WeddingFormProps) {
           defaultValue={wedding?.party_location ?? ""}
           className="h-10"
         />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="maps_url">Link do Google Maps</Label>
+        <Input
+          id="maps_url"
+          name="maps_url"
+          type="text"
+          inputMode="url"
+          placeholder="https://maps.app.goo.gl/..."
+          defaultValue={wedding?.maps_url ?? ""}
+          className="h-10"
+        />
+        <p className="text-xs text-muted-foreground">
+          Abra o local no Google Maps, toque em Compartilhar e cole o link.
+          Também vale o endereço do iframe em Incorporar mapa.
+        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="description">Mensagem de boas-vindas</Label>

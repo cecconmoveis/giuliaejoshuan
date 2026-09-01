@@ -9,11 +9,7 @@ import { cn } from "@/lib/utils"
 export default async function DashboardPage() {
   const { supabase, wedding } = await getDashboardContext()
   const overview = await getDashboardOverview(supabase, wedding)
-  const checklist = buildChecklist(
-    overview.wedding,
-    overview.settings,
-    overview.guestsCount
-  )
+  const checklist = buildChecklist(overview.wedding, overview.settings)
 
   return (
     <div className="space-y-8">

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import {
   createWeddingSchema,
+  storySectionSchema,
   updateWeddingSchema,
   weddingSettingsSchema,
 } from "@/lib/validations/wedding"
@@ -13,7 +14,9 @@ import {
   isSlugTaken,
   updateWedding as updateWeddingRecord,
   updateWeddingSettings as updateSettingsRecord,
+  upsertWeddingSection,
 } from "@/services/weddings"
+import { canonicalizeGoogleMapsUrl } from "@/lib/maps/google-embed-server"
 
 export type ActionResult = { error: string } | { success: string }
 
@@ -36,6 +39,7 @@ export async function createWeddingAction(
     wedding_date: emptyToUndefined(formData.get("wedding_date")),
     ceremony_location: emptyToUndefined(formData.get("ceremony_location")),
     party_location: emptyToUndefined(formData.get("party_location")),
+    maps_url: emptyToUndefined(formData.get("maps_url")),
     description: emptyToUndefined(formData.get("description")),
   })
 
@@ -48,6 +52,10 @@ export async function createWeddingAction(
     return { error: "Este endereço já está em uso. Escolha outro slug." }
   }
 
+  const mapsUrl = parsed.data.maps_url
+    ? ((await canonicalizeGoogleMapsUrl(parsed.data.maps_url)) ?? parsed.data.maps_url)
+    : null
+
   await createWeddingRecord(supabase, {
     owner_id: user.id,
     partner_one_name: parsed.data.partner_one_name,
@@ -56,6 +64,7 @@ export async function createWeddingAction(
     wedding_date: parsed.data.wedding_date || null,
     ceremony_location: parsed.data.ceremony_location || null,
     party_location: parsed.data.party_location || null,
+    maps_url: mapsUrl,
     description: parsed.data.description || null,
     status: "draft",
   })
@@ -87,6 +96,7 @@ export async function updateWeddingAction(
     ceremony_time: emptyToUndefined(formData.get("ceremony_time")),
     ceremony_location: emptyToUndefined(formData.get("ceremony_location")),
     party_location: emptyToUndefined(formData.get("party_location")),
+    maps_url: emptyToUndefined(formData.get("maps_url")),
     description: emptyToUndefined(formData.get("description")),
   })
 
@@ -101,21 +111,73 @@ export async function updateWeddingAction(
     }
   }
 
-  await updateWeddingRecord(supabase, weddingId, {
-    ...parsed.data,
-    wedding_date: parsed.data.wedding_date || null,
-    ceremony_time: parsed.data.ceremony_time || null,
-    ceremony_location: parsed.data.ceremony_location || null,
-    party_location: parsed.data.party_location || null,
-    description: parsed.data.description || null,
+  try {
+    const mapsUrl = parsed.data.maps_url
+      ? ((await canonicalizeGoogleMapsUrl(parsed.data.maps_url)) ??
+        parsed.data.maps_url)
+      : null
+
+    const wedding = await updateWeddingRecord(supabase, weddingId, {
+      ...parsed.data,
+      wedding_date: parsed.data.wedding_date || null,
+      ceremony_time: parsed.data.ceremony_time || null,
+      ceremony_location: parsed.data.ceremony_location || null,
+      party_location: parsed.data.party_location || null,
+      maps_url: mapsUrl,
+      description: parsed.data.description || null,
+    })
+
+    revalidatePath("/dashboard")
+    revalidatePath("/dashboard/site")
+    revalidatePath(`/w/${wedding.slug}`)
+    return { success: "Informações atualizadas." }
+  } catch {
+    return { error: "Não foi possível salvar as alterações." }
+  }
+}
+
+export async function updateStorySectionAction(
+  weddingId: string,
+  formData: FormData
+): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: "Você precisa estar autenticado." }
+  }
+
+  const parsed = storySectionSchema.safeParse({
+    title: formData.get("title"),
+    content: formData.get("content") ?? "",
   })
 
-  revalidatePath("/dashboard")
-  revalidatePath("/dashboard/site")
-  if (parsed.data.slug) {
-    revalidatePath(`/w/${parsed.data.slug}`)
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" }
   }
-  return { success: "Informações atualizadas." }
+
+  const { data: wedding } = await supabase
+    .from("weddings")
+    .select("id, slug")
+    .eq("id", weddingId)
+    .eq("owner_id", user.id)
+    .maybeSingle()
+
+  if (!wedding) {
+    return { error: "Casamento não encontrado." }
+  }
+
+  try {
+    await upsertWeddingSection(supabase, wedding.id, "story", parsed.data)
+  } catch {
+    return { error: "Não foi possível salvar a história." }
+  }
+
+  revalidatePath("/dashboard/site")
+  revalidatePath(`/w/${wedding.slug}`)
+  return { success: "História atualizada." }
 }
 
 export async function publishWeddingAction(
@@ -188,9 +250,7 @@ export async function updateSettingsAction(
     show_countdown: formData.get("show_countdown") === "on",
     show_gallery: formData.get("show_gallery") === "on",
     show_story: formData.get("show_story") === "on",
-    show_rsvp: formData.get("show_rsvp") === "on",
     show_gifts: formData.get("show_gifts") === "on",
-    show_messages: formData.get("show_messages") === "on",
     show_map: formData.get("show_map") === "on",
     show_music: formData.get("show_music") === "on",
   })

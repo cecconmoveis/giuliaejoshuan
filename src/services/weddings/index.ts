@@ -114,6 +114,74 @@ export async function getWeddingSettings(supabase: Client, weddingId: string) {
   return data
 }
 
+export async function getWeddingSection(
+  supabase: Client,
+  weddingId: string,
+  sectionType: Database["public"]["Tables"]["wedding_sections"]["Row"]["section_type"]
+) {
+  const { data, error } = await supabase
+    .from("wedding_sections")
+    .select("*")
+    .eq("wedding_id", weddingId)
+    .eq("section_type", sectionType)
+    .maybeSingle()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export async function upsertWeddingSection(
+  supabase: Client,
+  weddingId: string,
+  sectionType: Database["public"]["Tables"]["wedding_sections"]["Row"]["section_type"],
+  input: {
+    title: string
+    content: string
+  }
+) {
+  const existing = await getWeddingSection(supabase, weddingId, sectionType)
+
+  if (existing) {
+    const { data, error } = await supabase
+      .from("wedding_sections")
+      .update({
+        title: input.title,
+        content: input.content || null,
+      })
+      .eq("id", existing.id)
+      .select("*")
+      .single()
+
+    if (error) {
+      throw error
+    }
+
+    return data
+  }
+
+  const { data, error } = await supabase
+    .from("wedding_sections")
+    .insert({
+      wedding_id: weddingId,
+      section_type: sectionType,
+      title: input.title,
+      content: input.content || null,
+      is_visible: true,
+      sort_order: 1,
+    })
+    .select("*")
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
 export async function updateWeddingSettings(
   supabase: Client,
   weddingId: string,
@@ -151,7 +219,7 @@ export async function getPublicWeddingBySlug(
     return null
   }
 
-  const [settings, sections, photos, gifts, messages] = await Promise.all([
+  const [settings, sections, photos, giftsResult] = await Promise.all([
     supabase
       .from("wedding_settings")
       .select("*")
@@ -171,12 +239,8 @@ export async function getPublicWeddingBySlug(
       .from("gifts")
       .select("*")
       .eq("wedding_id", wedding.id)
-      .eq("is_active", true),
-    supabase
-      .from("messages")
-      .select("*")
-      .eq("wedding_id", wedding.id)
-      .order("created_at", { ascending: false }),
+      .eq("is_active", true)
+      .order("created_at", { ascending: true }),
   ])
 
   let theme: Theme | null = null
@@ -189,14 +253,15 @@ export async function getPublicWeddingBySlug(
     theme = themeResult.data
   }
 
+  const gifts = giftsResult.data ?? []
+
   return {
     ...wedding,
     settings: settings.data,
     theme,
     sections: sections.data ?? [],
     photos: photos.data ?? [],
-    gifts: gifts.data ?? [],
-    messages: messages.data ?? [],
+    gifts,
   }
 }
 
@@ -209,46 +274,16 @@ export async function getDashboardOverview(
       wedding: null,
       settings: null,
       theme: null,
-      guestsCount: 0,
-      confirmedCount: 0,
-      giftsTotal: 0,
-      messagesCount: 0,
+      giftsCount: 0,
     }
   }
 
-  const [settings, guests, confirmed, messages, gifts] = await Promise.all([
+  const [settings, gifts] = await Promise.all([
     getWeddingSettings(supabase, wedding.id),
-    supabase
-      .from("guests")
-      .select("id", { count: "exact", head: true })
-      .eq("wedding_id", wedding.id),
-    supabase
-      .from("guests")
-      .select("id", { count: "exact", head: true })
-      .eq("wedding_id", wedding.id)
-      .eq("status", "confirmed"),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("wedding_id", wedding.id),
     supabase.from("gifts").select("id").eq("wedding_id", wedding.id),
   ])
 
-  const giftIds = (gifts.data ?? []).map((item) => item.id)
-  let giftsTotal = 0
-
-  if (giftIds.length > 0) {
-    const contributions = await supabase
-      .from("gift_contributions")
-      .select("amount, status")
-      .in("gift_id", giftIds)
-      .eq("status", "completed")
-
-    giftsTotal = (contributions.data ?? []).reduce(
-      (sum, item) => sum + Number(item.amount),
-      0
-    )
-  }
+  const giftsCount = gifts.data?.length ?? 0
 
   let theme: Theme | null = null
   if (settings?.theme_id) {
@@ -264,17 +299,13 @@ export async function getDashboardOverview(
     wedding,
     settings,
     theme,
-    guestsCount: guests.count ?? 0,
-    confirmedCount: confirmed.count ?? 0,
-    giftsTotal,
-    messagesCount: messages.count ?? 0,
+    giftsCount,
   }
 }
 
 export function buildChecklist(
   wedding: Wedding | null,
-  settings: WeddingSettings | null,
-  guestsCount: number
+  settings: WeddingSettings | null
 ): ChecklistItem[] {
   return [
     {
@@ -298,18 +329,6 @@ export function buildChecklist(
       label: "Escolher um tema",
       done: Boolean(settings?.theme_id),
       href: "/dashboard/theme",
-    },
-    {
-      id: "guests",
-      label: "Adicionar convidados",
-      done: guestsCount > 0,
-      href: "/dashboard/guests",
-    },
-    {
-      id: "rsvp",
-      label: "Configurar confirmação de presença",
-      done: Boolean(settings?.show_rsvp),
-      href: "/dashboard/rsvp",
     },
     {
       id: "publish",

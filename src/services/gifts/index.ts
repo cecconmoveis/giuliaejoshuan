@@ -16,3 +16,54 @@ export async function listGifts(supabase: Client, weddingId: string) {
 
   return data
 }
+
+export async function createGift(
+  supabase: Client,
+  input: Database["public"]["Tables"]["gifts"]["Insert"]
+) {
+  const { data, error } = await supabase
+    .from("gifts")
+    .insert(input)
+    .select("*")
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export async function updateGift(
+  supabase: Client,
+  giftId: string,
+  input: Database["public"]["Tables"]["gifts"]["Update"]
+) {
+  const { data, error } = await supabase
+    .from("gifts")
+    .update(input)
+    .eq("id", giftId)
+    .select("*")
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export async function deleteGift(supabase: Client, giftId: string) {
+  const { data, error } = await supabase
+    .from("gifts")
+    .delete()
+    .eq("id", giftId)
+    .select("*")
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}

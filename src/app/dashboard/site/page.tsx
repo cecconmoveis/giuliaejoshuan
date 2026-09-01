@@ -1,8 +1,13 @@
 import { getDashboardContext } from "@/lib/auth/dashboard"
+import { getWeddingSection } from "@/services/weddings"
 import { WeddingForm } from "@/components/dashboard/wedding-form"
+import { StoryForm } from "@/components/dashboard/story-form"
 
 export default async function SitePage() {
-  const { wedding } = await getDashboardContext()
+  const { supabase, wedding } = await getDashboardContext()
+  const story = wedding
+    ? await getWeddingSection(supabase, wedding.id, "story")
+    : null
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -14,7 +19,13 @@ export default async function SitePage() {
             : "Crie o casamento para gerar um endereço público exclusivo."}
         </p>
       </div>
-      <WeddingForm wedding={wedding} />
+      <WeddingForm
+        key={`${wedding?.id ?? "new"}-${wedding?.updated_at ?? "draft"}`}
+        wedding={wedding}
+      />
+      {wedding ? (
+        <StoryForm key={`story-${wedding.id}`} weddingId={wedding.id} story={story} />
+      ) : null}
     </div>
   )
 }

@@ -100,8 +100,6 @@ src/
 │   ├── dashboard/
 │   ├── wedding/         # Site público
 │   ├── themes/
-│   ├── guests/
-│   ├── rsvp/
 │   ├── auth/
 │   └── shared/
 ├── lib/                 # Supabase, auth, validações, helpers
@@ -126,7 +124,6 @@ Pagamentos, PIX, editor visual, domínio personalizado, WhatsApp, e-mail transac
 ## Próximos passos recomendados
 
 1. Editor de tema (cores, fontes, ordem das seções e preview).
-2. Cadastro de convidados, grupos e RSVP público.
-3. Upload de fotos, história, mapa e mural de recados.
-4. Lista de presentes com checkout.
-5. Planos, domínio próprio e diferenciais.
+2. Upload de fotos, história, mapa e mural de recados.
+3. Lista de presentes com checkout.
+4. Planos, domínio próprio e diferenciais.

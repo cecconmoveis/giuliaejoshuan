@@ -1,4 +1,4 @@
-import { CalendarHeart, Gift, Images, MapPin, MessageCircleHeart, Users } from "lucide-react"
+import { CalendarHeart, Gift, Images, MapPin, Palette, Sparkles } from "lucide-react"
 import { Container } from "@/components/shared/container"
 
 const features = [
@@ -8,14 +8,14 @@ const features = [
     description: "Data, cerimônia, festa, hospedagem e dress code reunidos com clareza.",
   },
   {
-    icon: Users,
-    title: "RSVP elegante",
-    description: "Os convidados confirmam presença direto no site, sem planilhas.",
+    icon: Sparkles,
+    title: "História do casal",
+    description: "Conte como vocês se conheceram e os momentos que levaram até o grande dia.",
   },
   {
     icon: Gift,
     title: "Lista de presentes",
-    description: "Estrutura pronta para cotas, presentes e contribuições futuras.",
+    description: "Itens com foto, preço e um link para o convidado presentear.",
   },
   {
     icon: Images,
@@ -28,9 +28,9 @@ const features = [
     description: "Indique cerimônia e recepção com mapa, horário e observações.",
   },
   {
-    icon: MessageCircleHeart,
-    title: "Mural de recados",
-    description: "Receba mensagens dos convidados e aprove o que aparece no site.",
+    icon: Palette,
+    title: "Temas prontos",
+    description: "Escolha um visual elegante e ajuste cores para o site ficar com a cara do casal.",
   },
 ]
 

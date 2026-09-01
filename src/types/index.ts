@@ -8,20 +8,15 @@ export type WeddingSettings = Database["public"]["Tables"]["wedding_settings"]["
 export type WeddingSettingsUpdate =
   Database["public"]["Tables"]["wedding_settings"]["Update"]
 export type Theme = Database["public"]["Tables"]["themes"]["Row"]
-export type Guest = Database["public"]["Tables"]["guests"]["Row"]
-export type Rsvp = Database["public"]["Tables"]["rsvp"]["Row"]
 export type Photo = Database["public"]["Tables"]["photos"]["Row"]
 export type Gift = Database["public"]["Tables"]["gifts"]["Row"]
 export type GiftContribution =
   Database["public"]["Tables"]["gift_contributions"]["Row"]
-export type Message = Database["public"]["Tables"]["messages"]["Row"]
 export type WeddingSection =
   Database["public"]["Tables"]["wedding_sections"]["Row"]
 
 export type {
   WeddingStatus,
-  GuestStatus,
-  RsvpResponse,
   ContributionStatus,
   SectionType,
   Json,
@@ -33,17 +28,13 @@ export interface WeddingWithRelations extends Wedding {
   sections: WeddingSection[]
   photos: Photo[]
   gifts: Gift[]
-  messages: Message[]
 }
 
 export interface DashboardOverview {
   wedding: Wedding | null
   settings: WeddingSettings | null
   theme: Theme | null
-  guestsCount: number
-  confirmedCount: number
-  giftsTotal: number
-  messagesCount: number
+  giftsCount: number
 }
 
 export interface ChecklistItem {

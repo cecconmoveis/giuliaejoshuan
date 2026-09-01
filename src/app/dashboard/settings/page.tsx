@@ -22,7 +22,7 @@ export default async function SettingsPage() {
       <div>
         <h1 className="font-heading text-3xl">Configurações</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Publique o site e compartilhe o endereço com os convidados.
+          Publique o site e compartilhe o endereço público.
         </p>
       </div>
       <Card>
@@ -35,7 +35,7 @@ export default async function SettingsPage() {
         <CardContent className="pb-6">
           <p className="mb-4 text-sm text-muted-foreground">
             Status atual: {wedding.status === "published" ? "Publicado" : "Rascunho"}.
-            Convidados só veem o site quando ele estiver publicado.
+            O site só fica visível ao público quando estiver publicado.
           </p>
           <PublishControls wedding={wedding} />
         </CardContent>

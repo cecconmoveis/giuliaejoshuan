@@ -69,6 +69,7 @@ export interface Database {
           ceremony_time: string | null
           ceremony_location: string | null
           party_location: string | null
+          maps_url: string | null
           description: string | null
           cover_image: string | null
           status: WeddingStatus
@@ -85,6 +86,7 @@ export interface Database {
           ceremony_time?: string | null
           ceremony_location?: string | null
           party_location?: string | null
+          maps_url?: string | null
           description?: string | null
           cover_image?: string | null
           status?: WeddingStatus
@@ -101,6 +103,7 @@ export interface Database {
           ceremony_time?: string | null
           ceremony_location?: string | null
           party_location?: string | null
+          maps_url?: string | null
           description?: string | null
           cover_image?: string | null
           status?: WeddingStatus
@@ -311,6 +314,7 @@ export interface Database {
           name: string
           description: string | null
           image_url: string | null
+          checkout_url: string | null
           price: number | null
           quantity: number
           is_active: boolean
@@ -323,6 +327,7 @@ export interface Database {
           name: string
           description?: string | null
           image_url?: string | null
+          checkout_url?: string | null
           price?: number | null
           quantity?: number
           is_active?: boolean
@@ -335,6 +340,7 @@ export interface Database {
           name?: string
           description?: string | null
           image_url?: string | null
+          checkout_url?: string | null
           price?: number | null
           quantity?: number
           is_active?: boolean
@@ -374,7 +380,15 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "gift_contributions_gift_id_fkey"
+            columns: ["gift_id"]
+            isOneToOne: false
+            referencedRelation: "gifts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       messages: {
         Row: {

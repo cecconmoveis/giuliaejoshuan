@@ -2,7 +2,7 @@ import { Container } from "@/components/shared/container"
 
 const testimonials = [
   {
-    quote: "Conseguimos centralizar convite, RSVP e presentes sem parecer um formulário genérico.",
+    quote: "Conseguimos centralizar convite, fotos e presentes sem parecer um formulário genérico.",
     name: "Marina & Thiago",
   },
   {
