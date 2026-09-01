@@ -3,8 +3,20 @@
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/app/actions/weddings"
-import { createGift, deleteGift, updateGift } from "@/services/gifts"
-import { giftSchema, updateGiftSchema } from "@/lib/validations/gifts"
+import {
+  createGift,
+  createGiftContribution,
+  deleteGift,
+  deleteGiftContribution,
+  updateGift,
+} from "@/services/gifts"
+import { updateWeddingSettings } from "@/services/weddings"
+import {
+  confirmGiftSchema,
+  giftSchema,
+  pixKeySchema,
+  updateGiftSchema,
+} from "@/lib/validations/gifts"
 import {
   GALLERY_BUCKET,
   deleteWeddingMedia,
@@ -183,4 +195,118 @@ export async function deleteGiftAction(
 
   revalidateGifts(wedding.slug)
   return { success: "Presente excluído." }
+}
+
+export async function updatePixKeyAction(
+  weddingId: string,
+  pixKey: string
+): Promise<ActionResult> {
+  const parsed = pixKeySchema.safeParse({ weddingId, pixKey })
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" }
+  }
+
+  const { error, wedding } = await requireOwnedWedding(parsed.data.weddingId)
+  if (error || !wedding) {
+    return { error: error ?? "Casamento não encontrado." }
+  }
+
+  const supabase = await createClient()
+  try {
+    await updateWeddingSettings(supabase, wedding.id, {
+      pix_key: parsed.data.pixKey,
+    })
+  } catch {
+    return { error: "Não foi possível salvar a chave PIX." }
+  }
+
+  revalidateGifts(wedding.slug)
+  return { success: "Chave PIX salva." }
+}
+
+export async function confirmGiftAction(input: {
+  giftId: string
+  guestName: string
+}): Promise<ActionResult> {
+  const parsed = confirmGiftSchema.safeParse(input)
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" }
+  }
+
+  const supabase = await createClient()
+  const { data: gift } = await supabase
+    .from("gifts")
+    .select("id, price, is_active, wedding_id")
+    .eq("id", parsed.data.giftId)
+    .eq("is_active", true)
+    .maybeSingle()
+
+  if (!gift) {
+    return { error: "Não foi possível confirmar o presente." }
+  }
+
+  const { data: wedding } = await supabase
+    .from("weddings")
+    .select("status")
+    .eq("id", gift.wedding_id)
+    .maybeSingle()
+
+  if (!wedding || wedding.status !== "published") {
+    return { error: "Não foi possível confirmar o presente." }
+  }
+
+  try {
+    await createGiftContribution(supabase, {
+      gift_id: gift.id,
+      guest_name: parsed.data.guestName,
+      guest_email: null,
+      amount: gift.price ?? 0,
+      status: "completed",
+    })
+  } catch {
+    return { error: "Não foi possível confirmar o presente." }
+  }
+
+  revalidatePath("/dashboard/gifts")
+  return { success: "Presente confirmado. Obrigado!" }
+}
+
+export async function deleteGiftContributionAction(
+  weddingId: string,
+  contributionId: string
+): Promise<ActionResult> {
+  const { error, supabase, wedding } = await requireOwnedWedding(weddingId)
+  if (error || !wedding) {
+    return { error: error ?? "Casamento não encontrado." }
+  }
+
+  const { data: current } = await supabase
+    .from("gift_contributions")
+    .select("id, gift_id")
+    .eq("id", contributionId)
+    .maybeSingle()
+
+  if (!current) {
+    return { error: "Confirmação não encontrada." }
+  }
+
+  const { data: gift } = await supabase
+    .from("gifts")
+    .select("id")
+    .eq("id", current.gift_id)
+    .eq("wedding_id", wedding.id)
+    .maybeSingle()
+
+  if (!gift) {
+    return { error: "Confirmação não encontrada." }
+  }
+
+  try {
+    await deleteGiftContribution(supabase, contributionId)
+  } catch {
+    return { error: "Não foi possível remover a confirmação." }
+  }
+
+  revalidatePath("/dashboard/gifts")
+  return { success: "Confirmação removida." }
 }

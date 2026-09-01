@@ -62,7 +62,30 @@ export const weddingSettingsSchema = z.object({
   show_music: z.boolean().optional(),
 })
 
+const kickerSchema = z
+  .string()
+  .trim()
+  .max(80, "O rótulo deve ter no máximo 80 caracteres")
+  .transform((value) => (value ? value : null))
+
+const headingSchema = z
+  .string()
+  .trim()
+  .max(120, "O título deve ter no máximo 120 caracteres")
+  .transform((value) => (value ? value : null))
+
+export const siteCopySchema = z.object({
+  hero_kicker: kickerSchema,
+  welcome_kicker: kickerSchema,
+  welcome_title: headingSchema,
+  ceremony_kicker: kickerSchema,
+  ceremony_title: headingSchema,
+  party_kicker: kickerSchema,
+  party_title: headingSchema,
+})
+
 export type CreateWeddingInput = z.infer<typeof createWeddingSchema>
 export type UpdateWeddingInput = z.infer<typeof updateWeddingSchema>
 export type StorySectionInput = z.infer<typeof storySectionSchema>
 export type WeddingSettingsInput = z.infer<typeof weddingSettingsSchema>
+export type SiteCopyInput = z.infer<typeof siteCopySchema>

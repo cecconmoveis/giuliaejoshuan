@@ -12,6 +12,15 @@ export type Photo = Database["public"]["Tables"]["photos"]["Row"]
 export type Gift = Database["public"]["Tables"]["gifts"]["Row"]
 export type GiftContribution =
   Database["public"]["Tables"]["gift_contributions"]["Row"]
+
+export type GiftConfirmation = {
+  id: string
+  guest_name: string
+  gift_id: string
+  gift_name: string
+  created_at: string
+}
+
 export type WeddingSection =
   Database["public"]["Tables"]["wedding_sections"]["Row"]
 

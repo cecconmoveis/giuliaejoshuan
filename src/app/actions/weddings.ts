@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import {
   createWeddingSchema,
+  siteCopySchema,
   storySectionSchema,
   updateWeddingSchema,
   weddingSettingsSchema,
@@ -178,6 +179,55 @@ export async function updateStorySectionAction(
   revalidatePath("/dashboard/site")
   revalidatePath(`/w/${wedding.slug}`)
   return { success: "História atualizada." }
+}
+
+export async function updateSiteCopyAction(
+  weddingId: string,
+  formData: FormData
+): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: "Você precisa estar autenticado." }
+  }
+
+  const parsed = siteCopySchema.safeParse({
+    hero_kicker: String(formData.get("hero_kicker") ?? ""),
+    welcome_kicker: String(formData.get("welcome_kicker") ?? ""),
+    welcome_title: String(formData.get("welcome_title") ?? ""),
+    ceremony_kicker: String(formData.get("ceremony_kicker") ?? ""),
+    ceremony_title: String(formData.get("ceremony_title") ?? ""),
+    party_kicker: String(formData.get("party_kicker") ?? ""),
+    party_title: String(formData.get("party_title") ?? ""),
+  })
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" }
+  }
+
+  const { data: wedding } = await supabase
+    .from("weddings")
+    .select("id, slug")
+    .eq("id", weddingId)
+    .eq("owner_id", user.id)
+    .maybeSingle()
+
+  if (!wedding) {
+    return { error: "Casamento não encontrado." }
+  }
+
+  try {
+    await updateSettingsRecord(supabase, wedding.id, parsed.data)
+  } catch {
+    return { error: "Não foi possível salvar os textos." }
+  }
+
+  revalidatePath("/dashboard/site")
+  revalidatePath(`/w/${wedding.slug}`)
+  return { success: "Textos do site atualizados." }
 }
 
 export async function publishWeddingAction(

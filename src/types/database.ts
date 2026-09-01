@@ -128,6 +128,14 @@ export interface Database {
           show_messages: boolean
           show_map: boolean
           show_music: boolean
+          pix_key: string | null
+          hero_kicker: string | null
+          welcome_kicker: string | null
+          welcome_title: string | null
+          ceremony_kicker: string | null
+          ceremony_title: string | null
+          party_kicker: string | null
+          party_title: string | null
           created_at: string
           updated_at: string
         }
@@ -146,6 +154,14 @@ export interface Database {
           show_messages?: boolean
           show_map?: boolean
           show_music?: boolean
+          pix_key?: string | null
+          hero_kicker?: string | null
+          welcome_kicker?: string | null
+          welcome_title?: string | null
+          ceremony_kicker?: string | null
+          ceremony_title?: string | null
+          party_kicker?: string | null
+          party_title?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -164,6 +180,14 @@ export interface Database {
           show_messages?: boolean
           show_map?: boolean
           show_music?: boolean
+          pix_key?: string | null
+          hero_kicker?: string | null
+          welcome_kicker?: string | null
+          welcome_title?: string | null
+          ceremony_kicker?: string | null
+          ceremony_title?: string | null
+          party_kicker?: string | null
+          party_title?: string | null
           created_at?: string
           updated_at?: string
         }

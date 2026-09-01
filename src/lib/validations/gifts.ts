@@ -43,5 +43,24 @@ export const updateGiftSchema = giftSchema.extend({
   giftId: z.string().uuid(),
 })
 
+export const pixKeySchema = z.object({
+  weddingId: z.string().uuid(),
+  pixKey: z
+    .string()
+    .trim()
+    .max(120, "A chave PIX deve ter no máximo 120 caracteres")
+    .transform((value) => (value ? value : null)),
+})
+
+export const confirmGiftSchema = z.object({
+  giftId: z.string().uuid(),
+  guestName: z
+    .string()
+    .trim()
+    .min(2, "Informe o nome de quem deu o presente")
+    .max(80, "O nome deve ter no máximo 80 caracteres"),
+})
+
 export type GiftInput = z.infer<typeof giftSchema>
 export type UpdateGiftInput = z.infer<typeof updateGiftSchema>
+export type ConfirmGiftInput = z.infer<typeof confirmGiftSchema>

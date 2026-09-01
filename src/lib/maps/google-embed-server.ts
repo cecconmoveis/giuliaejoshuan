@@ -7,10 +7,42 @@ import {
   isShortMapsLink,
 } from "@/lib/maps/google-embed"
 
-const BROWSER_UA =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+// Chrome UA receives a JS app (200) with no Location. Crawler UAs still get 302.
+const CRAWLER_UA = "curl/8.4.0"
 
-function requestRedirect(url: string): Promise<string | null> {
+type MapsHttpResult = {
+  location: string | null
+  body: string
+}
+
+function isConsentHost(url: string): boolean {
+  try {
+    return new URL(url).hostname.toLowerCase().includes("consent.google")
+  } catch {
+    return false
+  }
+}
+
+function extractConsentContinue(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    if (!parsed.hostname.toLowerCase().includes("consent.google")) {
+      return null
+    }
+    return parsed.searchParams.get("continue")
+  } catch {
+    return null
+  }
+}
+
+function extractMapsUrlFromHtml(html: string): string | null {
+  const match = html.match(
+    /https:\/\/(?:www\.)?google\.[a-z.]+\/maps\/(?:place|search|dir)\/[^"'\\\s<>]+/i
+  )
+  return match?.[0]?.replace(/&amp;/g, "&") ?? null
+}
+
+function requestMapsUrl(url: string): Promise<MapsHttpResult> {
   return new Promise((resolve) => {
     const parsed = new URL(url)
     const req = https.request(
@@ -18,23 +50,33 @@ function requestRedirect(url: string): Promise<string | null> {
         hostname: parsed.hostname,
         path: `${parsed.pathname}${parsed.search}`,
         method: "GET",
-        headers: { "user-agent": BROWSER_UA, accept: "text/html" },
+        headers: {
+          "user-agent": CRAWLER_UA,
+          accept: "text/html,*/*",
+          "accept-language": "pt-BR,pt;q=0.9",
+        },
       },
       (response) => {
-        response.resume()
-        const location = response.headers.location
-        if (!location) {
-          resolve(null)
-          return
-        }
-        resolve(new URL(location, url).toString())
+        const chunks: Buffer[] = []
+        response.on("data", (chunk: Buffer) => {
+          if (chunks.reduce((sum, part) => sum + part.length, 0) < 64_000) {
+            chunks.push(chunk)
+          }
+        })
+        response.on("end", () => {
+          const location = response.headers.location
+          resolve({
+            location: location ? new URL(location, url).toString() : null,
+            body: Buffer.concat(chunks).toString("utf8"),
+          })
+        })
       }
     )
 
-    req.on("error", () => resolve(null))
+    req.on("error", () => resolve({ location: null, body: "" }))
     req.setTimeout(8000, () => {
       req.destroy()
-      resolve(null)
+      resolve({ location: null, body: "" })
     })
     req.end()
   })
@@ -44,11 +86,26 @@ async function followMapsRedirect(url: string): Promise<string | null> {
   let current = url
 
   for (let attempt = 0; attempt < 8; attempt += 1) {
+    const consentContinue = extractConsentContinue(current)
+    if (consentContinue) {
+      current = consentContinue
+      continue
+    }
+
     if (!isShortMapsLink(current) && isAllowedGoogleMapsHost(current)) {
       return current
     }
 
-    const nextUrl = await requestRedirect(current)
+    if (
+      !isShortMapsLink(current) &&
+      !isConsentHost(current) &&
+      !isAllowedGoogleMapsHost(current)
+    ) {
+      return null
+    }
+
+    const result = await requestMapsUrl(current)
+    const nextUrl = result.location ?? extractMapsUrlFromHtml(result.body)
     if (!nextUrl) {
       return null
     }
@@ -72,7 +129,7 @@ export async function canonicalizeGoogleMapsUrl(
   url: string
 ): Promise<string | null> {
   const normalized = extractGoogleMapsInput(url)
-  if (!isAllowedGoogleMapsHost(normalized)) {
+  if (!isAllowedGoogleMapsHost(normalized) && !isShortMapsLink(normalized)) {
     return null
   }
 

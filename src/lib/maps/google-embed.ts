@@ -114,12 +114,12 @@ export function embedFromResolvedMapsUrl(url: string): string | null {
 
   const coords = extractCoordinates(url)
   if (coords) {
-    return `https://www.google.com/maps?q=${coords.lat},${coords.lng}&z=17&hl=pt-BR&output=embed`
+    return mapsEmbedFromQuery(`${coords.lat},${coords.lng}`)
   }
 
   const placeName = extractPlaceName(url)
   if (placeName) {
-    return `https://www.google.com/maps?q=${encodeURIComponent(placeName)}&z=17&hl=pt-BR&output=embed`
+    return mapsEmbedFromQuery(placeName)
   }
 
   try {
@@ -129,11 +129,19 @@ export function embedFromResolvedMapsUrl(url: string): string | null {
       parsed.searchParams.get("query") ||
       parsed.searchParams.get("destination")
     if (query && !isShortMapsLink(query)) {
-      return `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=17&hl=pt-BR&output=embed`
+      return mapsEmbedFromQuery(query)
     }
   } catch {
     return null
   }
 
   return null
+}
+
+export function mapsEmbedFromQuery(query: string): string {
+  const pbQuery = encodeURIComponent(query.trim())
+    .replace(/%20/g, "+")
+    .replace(/%2C/gi, ",")
+
+  return `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${pbQuery}!6i17!3m1!1spt-BR!5m1!1spt-BR`
 }

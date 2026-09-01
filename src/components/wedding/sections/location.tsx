@@ -1,4 +1,5 @@
 import type { WeddingWithRelations } from "@/types"
+import { mapsEmbedFromQuery } from "@/lib/maps/google-embed"
 import { resolveGoogleMapsEmbed } from "@/lib/maps/google-embed-server"
 
 export async function LocationSection({
@@ -7,6 +8,8 @@ export async function LocationSection({
   wedding: WeddingWithRelations
 }) {
   const maps = await resolveGoogleMapsEmbed(wedding.maps_url)
+  const fallbackQuery = wedding.ceremony_location || wedding.party_location || null
+  const embedUrl = maps?.embedUrl ?? (fallbackQuery ? mapsEmbedFromQuery(fallbackQuery) : null)
   const addresses = [
     wedding.ceremony_location,
     wedding.party_location,
@@ -32,14 +35,14 @@ export async function LocationSection({
             O endereço será confirmado em breve.
           </p>
         )}
-        {maps ? (
+        {embedUrl ? (
           <div className="mt-8 overflow-hidden rounded-2xl border border-current/10">
             <iframe
-              src={maps.embedUrl}
-              title={maps.placeName || "Mapa de como chegar"}
+              src={embedUrl}
+              title={maps?.placeName || "Mapa de como chegar"}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="h-64 w-full border-0"
+              className="h-72 w-full border-0"
               allowFullScreen
             />
           </div>

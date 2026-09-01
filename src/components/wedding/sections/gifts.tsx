@@ -1,11 +1,12 @@
 import Image from "next/image"
 import type { Gift, WeddingWithRelations } from "@/types"
 import { formatCurrency } from "@/lib/format"
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { GiftPayDialog } from "@/components/wedding/gifts/gift-pay-dialog"
+import { GiftConfirmDialog } from "@/components/wedding/gifts/gift-confirm-dialog"
 
 export function GiftsSection({ wedding }: { wedding: WeddingWithRelations }) {
   const gifts = wedding.gifts
+  const pixKey = wedding.settings?.pix_key ?? null
 
   return (
     <section id="presentes" className="px-6 py-20">
@@ -19,7 +20,7 @@ export function GiftsSection({ wedding }: { wedding: WeddingWithRelations }) {
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
             {gifts.map((gift) => (
-              <GiftCard key={gift.id} gift={gift} />
+              <GiftCard key={gift.id} gift={gift} pixKey={pixKey} />
             ))}
           </div>
         )}
@@ -28,7 +29,7 @@ export function GiftsSection({ wedding }: { wedding: WeddingWithRelations }) {
   )
 }
 
-function GiftCard({ gift }: { gift: Gift }) {
+function GiftCard({ gift, pixKey }: { gift: Gift; pixKey: string | null }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-current/10 bg-background/40">
       {gift.image_url ? (
@@ -50,16 +51,10 @@ function GiftCard({ gift }: { gift: Gift }) {
         <p className="mt-3 text-sm opacity-80">
           {gift.price != null ? formatCurrency(Number(gift.price)) : ""}
         </p>
-        {gift.checkout_url ? (
-          <a
-            href={gift.checkout_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-9")}
-          >
-            Presentear
-          </a>
-        ) : null}
+        <div className="mt-4 flex flex-col gap-2">
+          <GiftPayDialog gift={gift} pixKey={pixKey} />
+          <GiftConfirmDialog gift={gift} />
+        </div>
       </div>
     </article>
   )

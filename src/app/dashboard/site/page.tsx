@@ -1,13 +1,17 @@
 import { getDashboardContext } from "@/lib/auth/dashboard"
-import { getWeddingSection } from "@/services/weddings"
+import { getWeddingSection, getWeddingSettings } from "@/services/weddings"
 import { WeddingForm } from "@/components/dashboard/wedding-form"
+import { SiteCopyForm } from "@/components/dashboard/site-copy-form"
 import { StoryForm } from "@/components/dashboard/story-form"
 
 export default async function SitePage() {
   const { supabase, wedding } = await getDashboardContext()
-  const story = wedding
-    ? await getWeddingSection(supabase, wedding.id, "story")
-    : null
+  const [story, settings] = wedding
+    ? await Promise.all([
+        getWeddingSection(supabase, wedding.id, "story"),
+        getWeddingSettings(supabase, wedding.id),
+      ])
+    : [null, null]
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -24,7 +28,14 @@ export default async function SitePage() {
         wedding={wedding}
       />
       {wedding ? (
-        <StoryForm key={`story-${wedding.id}`} weddingId={wedding.id} story={story} />
+        <>
+          <SiteCopyForm
+            key={`copy-${wedding.id}-${settings?.updated_at ?? "new"}`}
+            weddingId={wedding.id}
+            settings={settings}
+          />
+          <StoryForm key={`story-${wedding.id}`} weddingId={wedding.id} story={story} />
+        </>
       ) : null}
     </div>
   )

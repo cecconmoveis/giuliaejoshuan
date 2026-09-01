@@ -1,10 +1,12 @@
 import Image from "next/image"
 import type { WeddingWithRelations } from "@/types"
 import { coupleDisplayName, formatDate } from "@/lib/format"
+import { resolveSiteCopy } from "@/constants/site-copy"
 import { cn } from "@/lib/utils"
 
 export function HeroSection({ wedding }: { wedding: WeddingWithRelations }) {
   const hasCover = Boolean(wedding.cover_image)
+  const copy = resolveSiteCopy(wedding.settings)
 
   return (
     <section className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
@@ -23,7 +25,7 @@ export function HeroSection({ wedding }: { wedding: WeddingWithRelations }) {
       ) : null}
       <div className={cn("relative z-10", hasCover && "text-white")}>
         <p className="text-[11px] tracking-[0.32em] uppercase opacity-70">
-          Nosso casamento
+          {copy.heroKicker}
         </p>
         <h1 className="font-heading mt-6 text-5xl leading-tight sm:text-7xl">
           {coupleDisplayName(wedding.partner_one_name, wedding.partner_two_name)}
